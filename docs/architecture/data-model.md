@@ -56,6 +56,12 @@ Procrastination Reasons and Strategies are predefined values, not stored entitie
 - If browser storage is unavailable or full, keep records in memory for the current session, show the warning defined in `docs/requirements.md` only once, and send nothing to the API.
 - If stored data is malformed or missing required fields, skip the invalid records, show the corrupted-data warning, and continue with the valid records. `storage.ts` applies the pure stored-record guards in `apps/web/src/validation.ts` on load; the exact rule set is recorded in `decisions.md`.
 
+## Browser storage layout
+
+- `unstuck.personalEntries.v1`: JSON array of personal `ProcrastinationEntry` records.
+- `unstuck.strategyAttempts.v1`: JSON array of personal `StrategyAttempt` records, each referencing an entry in the first key.
+- Both keys are read and written by `apps/web/src/storage.ts`; attempts are validated against the entries that survived loading, and at most one attempt per `entryId` is kept. See `decisions.md` for why the keys are separate.
+
 ## Database access
 
 Demo Data rows are read from Neon with `pg` and explicit parameterized SQL in the repository; `DATABASE_URL` comes from the environment. No ORM or query builder is used. Personal data is never written to Neon.

@@ -1,7 +1,13 @@
 // Pure validation helpers and the exact UI strings from docs/requirements.md.
 
-import { reasonCatalog } from './catalog.ts';
-import { OWNER_ID, type ProcrastinationEntry, type ReasonCode } from './types.ts';
+import { reasonCatalog, strategyForReason } from './catalog.ts';
+import {
+  OWNER_ID,
+  type ProcrastinationEntry,
+  type ReasonCode,
+  type StrategyAttempt,
+  type StrategyFeedback,
+} from './types.ts';
 
 export const MESSAGES = {
   emptyDescription: 'Enter a task description.',
@@ -52,4 +58,28 @@ export function isStoredEntry(value: unknown): value is ProcrastinationEntry {
   }
   if (!isIsoUtcTimestamp(value.recordedAt)) return false;
   return value.ownerId === OWNER_ID;
+}
+
+export function isStrategyFeedback(value: unknown): value is StrategyFeedback {
+  return value === 'helped' || value === 'partially_helped' || value === 'not_helped';
+}
+
+export function isStoredAttempt(
+  value: unknown,
+  entries: readonly ProcrastinationEntry[],
+): value is StrategyAttempt {
+  if (!isRecord(value)) return false;
+  if (!isUuid(value.id)) return false;
+
+  const entryId = value.entryId;
+  if (!isUuid(entryId)) return false;
+  const entry = entries.find((candidate) => candidate.id === entryId);
+  if (!entry) return false;
+
+  const expectedStrategyCode = strategyForReason(entry.procrastinationReason)?.strategyCode;
+  if (value.strategyCode !== expectedStrategyCode) return false;
+
+  if (value.feedback === null) return value.feedbackRecordedAt === null;
+  if (!isStrategyFeedback(value.feedback)) return false;
+  return isIsoUtcTimestamp(value.feedbackRecordedAt);
 }

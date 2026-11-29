@@ -1,18 +1,22 @@
-import type { ProcrastinationEntry, ReasonCode } from '../types.ts';
+import type { ProcrastinationEntry, ReasonCode, StrategyAttempt } from '../types.ts';
 import { MESSAGES } from '../validation.ts';
 import EntryCard from './EntryCard.tsx';
 import EntryForm from './EntryForm.tsx';
 
 interface MyEntriesSectionProps {
   entries: ProcrastinationEntry[];
+  attempts: StrategyAttempt[];
   warnings: string[];
   onAddEntry: (taskDescription: string, reason: ReasonCode) => void;
+  onGetStrategy: (entryId: string) => void;
 }
 
 export default function MyEntriesSection({
   entries,
+  attempts,
   warnings,
   onAddEntry,
+  onGetStrategy,
 }: MyEntriesSectionProps) {
   return (
     <section aria-labelledby="my-entries-heading" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -39,7 +43,11 @@ export default function MyEntriesSection({
         <ul className="mt-6 space-y-3">
           {entries.map((entry) => (
             <li key={entry.id}>
-              <EntryCard entry={entry} />
+              <EntryCard
+                entry={entry}
+                attempt={attempts.find((attempt) => attempt.entryId === entry.id) ?? null}
+                onGetStrategy={onGetStrategy}
+              />
             </li>
           ))}
         </ul>

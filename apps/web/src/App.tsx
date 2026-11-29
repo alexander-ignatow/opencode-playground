@@ -22,8 +22,10 @@ export default function App() {
 
         <MyEntriesSection
           entries={personalData.entries}
+          attempts={personalData.attempts}
           warnings={personalData.warnings}
           onAddEntry={personalData.addEntry}
+          onGetStrategy={personalData.addStrategyAttempt}
         />
         <DemoDataSection state={demoData} />
       </div>

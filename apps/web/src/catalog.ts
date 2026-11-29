@@ -1,7 +1,7 @@
 // Predefined catalog from docs/requirements.md §6.5. Catalog order also fixes
 // the tie-break used by Basic Insights in a later story.
 
-import type { ReasonCode, StrategyCode } from './types.ts';
+import type { ReasonCode, StrategyCode, StrategyFeedback } from './types.ts';
 
 export interface ReasonOption {
   code: ReasonCode;
@@ -46,3 +46,17 @@ export const reasonCatalog: readonly ReasonOption[] = [
 export function reasonLabel(code: ReasonCode): string {
   return reasonCatalog.find((option) => option.code === code)?.label ?? code;
 }
+
+export function strategyForReason(code: ReasonCode): ReasonOption | undefined {
+  return reasonCatalog.find((option) => option.code === code);
+}
+
+export function strategyLabel(code: StrategyCode): string {
+  return reasonCatalog.find((option) => option.strategyCode === code)?.strategyLabel ?? code;
+}
+
+export const feedbackCatalog: readonly { value: StrategyFeedback; label: string }[] = [
+  { value: 'helped', label: 'Helped' },
+  { value: 'partially_helped', label: 'Partially helped' },
+  { value: 'not_helped', label: 'Did not help' },
+];

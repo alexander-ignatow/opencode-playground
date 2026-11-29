@@ -15,6 +15,14 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 Also keep the "API endpoints" section in `docs/architecture/backend.md` up to date.
 
+### 2026-11-29 — Separate browser storage keys for entries and attempts
+
+- **Context:** Story 2 needs personal `StrategyAttempt` records to survive a page refresh. The existing browser key stored only personal `ProcrastinationEntry` records, and the stored-record guard decision already requires attempts to be validated against kept entries.
+- **Decision:** Keep `unstuck.personalEntries.v1` for personal entries and add `unstuck.strategyAttempts.v1` for personal Strategy Attempts. `storage.ts` loads both keys and exposes `loadStrategyAttempts(entries)`/`saveStrategyAttempts(attempts)` beside the existing entry helpers. Attempts are accepted only when `isStoredAttempt` confirms a UUID id, an `entryId` referencing a kept entry, the Strategy Code mapped to that entry's Reason Code, and the feedback/date rules; duplicate attempt ids and duplicate `entryId`s are skipped with the corrupted-data warning. `use-personal-data.ts` deduplicates the storage warning, creates at most one attempt per entry, and keeps an attempt in memory when the write fails.
+- **Options considered:** (1) Two separate keys; preserves Story 1 data and keeps each entity's validation independent, but tests must clear both keys. (2) One combined document under the existing key; a single write, but invalid attempts could discard otherwise valid entries and existing stored data would need migration. (3) In-memory attempts only; no persistence, which contradicts the acceptance criteria.
+- **Alternatives:** The combined document was not chosen because it risks valid entries and requires a migration; in-memory-only attempts were not chosen because attempts must survive a refresh.
+- **Consequences:** Story 1 entries continue to load unchanged, corrupted attempts cannot remove valid entries, and the warning appears once even when both loads or writes fail. A UI `Get strategy` click never writes personal data to the API.
+
 ### 2026-11-25 — `TIMESTAMPTZ(3)` columns mapped to ISO strings
 
 - **Context:** Review of the earlier SQL schema decision: `recorded_at` and `feedback_recorded_at` were `TEXT` ISO strings to avoid conversion code. `docs/requirements.md` fixes the API/browser representation as UTC ISO 8601 strings with milliseconds, not the physical SQL type, and future date grouping needs real instants.

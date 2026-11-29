@@ -12,7 +12,7 @@ This folder records **how** the application is built and **why**. Keep it short 
 
 ## Current implementation
 
-`apps/web` is still the starter page; no MVP user stories are implemented there. `apps/api` implements the read-only Demo Data feature: a checked-in SQL schema, an idempotent seed command and `GET /api/demo/entries` behind a router/repository split. The remaining product features are described in `docs/requirements.md`.
+`apps/web` implements Stories 1 and 2 from `docs/requirements.md`: personal Procrastination Entries and Strategy Attempts stay in browser storage, and a personal entry card can create one Strategy Suggestion. Stories 3 and 4 are still to be added. `apps/api` implements the read-only Demo Data feature: a checked-in SQL schema, an idempotent seed command and `GET /api/demo/entries` behind a router/repository split.
 
 | Part | Location | Technology |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Browser ──► Vite dev server (localhost:5173) ──/api/*──► Express
 ## Tests
 
 - Unit tests live beside code in `apps/*/src/**/*.test.ts(x)`: Supertest for API routes and React Testing Library with mocked `fetch` for UI.
-- `e2e/` currently contains only a smoke test for `/api/version`. Playwright specs for the four user stories in `docs/requirements.md` are still to be added; no test sends personal `ProcrastinationEntry` or `StrategyAttempt` data to the API.
+- `e2e/` contains a smoke test for `/api/version`, a Story 1 spec and a Story 2 spec. Playwright specs for Stories 3 and 4 are still to be added; no test sends personal `ProcrastinationEntry` or `StrategyAttempt` data to the API.
 
 ## Cross-cutting rules
 
