@@ -1,7 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import express, { type Express } from 'express';
+import express, {
+  type Express,
+  type NextFunction,
+  type Request,
+  type Response,
+} from 'express';
+import { createDemoEntriesRouter } from './routes/demo-entries.ts';
+import {
+  createPgDemoEntriesRepository,
+  type DemoEntriesRepository,
+} from './repositories/demo-entries.ts';
+import { DEMO_DATA_UNAVAILABLE_ERROR } from './types/demo-entries.ts';
 
 interface PackageInfo {
   name: string;
@@ -14,15 +25,38 @@ const packageInfo = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
 ) as PackageInfo;
 
+// The default repository is lazy: creating it does not read DATABASE_URL or open a
+// connection, so importing the exported app in tests needs no database.
+export function createApp(
+  repository: DemoEntriesRepository = createPgDemoEntriesRepository(),
+): Express {
+  const target = express();
+
+  // Parse JSON request bodies (needed as soon as you add POST/PUT endpoints).
+  target.use(express.json());
+
+  target.get('/api/version', (_request, response) => {
+    response.json({ name: packageInfo.name, version: packageInfo.version });
+  });
+
+  target.use('/api/demo/entries', createDemoEntriesRouter(repository));
+
+  // The single error handler for the MVP API. The only failure defined by the
+  // contract is Demo Data unavailability, mapped to the exact JSON error shape;
+  // no stack trace or raw error text is exposed.
+  target.use((error: unknown, _request: Request, response: Response, next: NextFunction) => {
+    if (response.headersSent) {
+      next(error);
+      return;
+    }
+    response.status(500).json(DEMO_DATA_UNAVAILABLE_ERROR);
+  });
+
+  return target;
+}
+
 // The Express app is exported so tests can call it without opening a network port.
-export const app = express();
-
-// Parse JSON request bodies (needed as soon as you add POST/PUT endpoints).
-app.use(express.json());
-
-app.get('/api/version', (_request, response) => {
-  response.json({ name: packageInfo.name, version: packageInfo.version });
-});
+export const app = createApp();
 
 // Production: serve the built frontend (apps/web/dist) from Express, so the whole
 // application runs as one service on one port. Unknown /api routes still return 404,

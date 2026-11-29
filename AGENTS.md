@@ -4,11 +4,11 @@ Instructions for AI coding agents working in this repository.
 
 ## Project
 
-A full-stack TypeScript starter. It contains working infrastructure but no product features yet. The application to build is described in `docs/requirements.md`.
+A full-stack TypeScript application. The backend contains the read-only Demo Data feature (SQL schema, seed command and `GET /api/demo/entries`); `apps/web` is still the starter page. The remaining product features are described in `docs/requirements.md`.
 
 ```
-apps/web/   React 19 + Vite + Tailwind CSS 4 frontend (Vitest + React Testing Library)
-apps/api/   Express 5 API on Node.js, a single file: src/server.ts (Vitest + Supertest)
+apps/web/   React 19 + Vite + Tailwind CSS 4 starter frontend (Vitest + React Testing Library)
+apps/api/   Express 5 API on Node.js with routes/, repositories/, types/, db/ schema and scripts/seed.ts (Vitest + Supertest)
 e2e/        Playwright end-to-end tests (playwright.config.ts at the root)
 docs/       requirements.md (what to build), architecture/ (overview, rules and decisions), glossary.md (domain terms),
             development.md (how to run),

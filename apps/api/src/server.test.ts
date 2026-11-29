@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { app } from './server.ts';
+import { createInMemoryDemoEntriesRepository } from './repositories/demo-entries.ts';
+import { app, createApp } from './server.ts';
 
 describe('GET /api/version', () => {
   it('responds with the API name and a semantic version', async () => {
@@ -18,5 +19,14 @@ describe('GET /api/version', () => {
     const response = await request(app).get('/api/does-not-exist');
 
     expect(response.status).toBe(404);
+  });
+});
+
+describe('createApp', () => {
+  it('keeps /api/version and unknown-route 404 working with an injected repository', async () => {
+    const testApp = createApp(createInMemoryDemoEntriesRepository([]));
+
+    expect((await request(testApp).get('/api/version')).status).toBe(200);
+    expect((await request(testApp).get('/api/does-not-exist')).status).toBe(404);
   });
 });

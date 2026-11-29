@@ -10,14 +10,14 @@ This folder records **how** the application is built and **why**. Keep it short 
 | `frontend.md` | Frontend structure, components, state management and rules. |
 | `decisions.md` | Decision log, newest first. |
 
-## Provided infrastructure
+## Current implementation
 
-The starter contains infrastructure only, with no product features.
+`apps/web` is still the starter page; no MVP user stories are implemented there. `apps/api` implements the read-only Demo Data feature: a checked-in SQL schema, an idempotent seed command and `GET /api/demo/entries` behind a router/repository split. The remaining product features are described in `docs/requirements.md`.
 
 | Part | Location | Technology |
 | --- | --- | --- |
-| Frontend | `apps/web` | React 19, TypeScript, Vite, Tailwind CSS 4 |
-| Backend | `apps/api` | Node.js, Express 5, TypeScript |
+| Frontend | `apps/web` | React 19, TypeScript, Vite, Tailwind CSS 4 starter page |
+| Backend | `apps/api` | Node.js, Express 5, TypeScript with `src/routes/`, `src/repositories/`, `src/types/`, `db/` and `scripts/` |
 | Unit tests | `apps/*/src/**/*.test.ts(x)` | Vitest, React Testing Library, Supertest |
 | End-to-end tests | `e2e/` | Playwright |
 | Workspace | root `package.json` | npm workspaces |
@@ -36,7 +36,7 @@ Browser ──► Vite dev server (localhost:5173) ──/api/*──► Express
 ## Tests
 
 - Unit tests live beside code in `apps/*/src/**/*.test.ts(x)`: Supertest for API routes and React Testing Library with mocked `fetch` for UI.
-- Playwright specs in `e2e/*.spec.ts` cover the four user stories in `docs/requirements.md` end to end: recording a Procrastination Entry with validation and persistence across refresh; getting a Strategy Suggestion, including the storage-unavailable fallback; recording Strategy Feedback and verifying it is read-only after refresh; and Reason Frequency with `Demo Data` loading/error independence. No test sends personal `ProcrastinationEntry` or `StrategyAttempt` data to the API.
+- `e2e/` currently contains only a smoke test for `/api/version`. Playwright specs for the four user stories in `docs/requirements.md` are still to be added; no test sends personal `ProcrastinationEntry` or `StrategyAttempt` data to the API.
 
 ## Cross-cutting rules
 
