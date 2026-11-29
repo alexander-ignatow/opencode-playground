@@ -1,6 +1,7 @@
 {
   "procrastinationEntries": [
     {
+      "seedKey": "demo-001",
       "taskDescription": "Start studying for a mathematics exam",
       "procrastinationReason": "Feeling overwhelmed",
       "recordedOn": "2026-10-26",
@@ -11,6 +12,7 @@
       }
     },
     {
+      "seedKey": "demo-002",
       "taskDescription": "Send an important email to my teacher",
       "procrastinationReason": "Fear of failure",
       "recordedOn": "2026-10-28",
@@ -21,6 +23,7 @@
       }
     },
     {
+      "seedKey": "demo-003",
       "taskDescription": "Organize my study materials",
       "procrastinationReason": "Low motivation",
       "recordedOn": "2026-11-01",
@@ -31,6 +34,7 @@
       }
     },
     {
+      "seedKey": "demo-004",
       "taskDescription": "Prepare a presentation",
       "procrastinationReason": "Not knowing where to start",
       "recordedOn": "2026-11-03",
@@ -41,6 +45,7 @@
       }
     },
     {
+      "seedKey": "demo-005",
       "taskDescription": "Clean my apartment",
       "procrastinationReason": "Feeling overwhelmed",
       "recordedOn": "2026-11-05",
@@ -51,6 +56,7 @@
       }
     },
     {
+      "seedKey": "demo-006",
       "taskDescription": "Finish a programming assignment",
       "procrastinationReason": "Fear of failure",
       "recordedOn": "2026-11-07",
@@ -61,6 +67,7 @@
       }
     },
     {
+      "seedKey": "demo-007",
       "taskDescription": "Practice speaking a foreign language",
       "procrastinationReason": "Low motivation",
       "recordedOn": "2026-11-09",
@@ -71,6 +78,7 @@
       }
     },
     {
+      "seedKey": "demo-008",
       "taskDescription": "Review lecture notes after a long day",
       "procrastinationReason": "Tiredness",
       "recordedOn": "2026-11-12",
@@ -81,6 +89,7 @@
       }
     },
     {
+      "seedKey": "demo-009",
       "taskDescription": "Create a detailed presentation about an unfamiliar subject that requires reading several long research articles, comparing different sources, organizing the information into logical sections, preparing visual examples, writing speaker notes, and checking every reference before submitting the final version",
       "procrastinationReason": "Feeling overwhelmed",
       "recordedOn": "2026-11-14",
@@ -91,6 +100,7 @@
       }
     },
     {
+      "seedKey": "demo-010",
       "taskDescription": "Apply for an internship",
       "procrastinationReason": "Fear of failure",
       "recordedOn": "2026-11-16",
@@ -101,6 +111,7 @@
       }
     },
     {
+      "seedKey": "demo-011",
       "taskDescription": "Start a new web development project",
       "procrastinationReason": "Not knowing where to start",
       "recordedOn": "2026-11-18",
@@ -111,6 +122,7 @@
       }
     },
     {
+      "seedKey": "demo-012",
       "taskDescription": "Sort and organize old documents",
       "procrastinationReason": "Feeling overwhelmed",
       "recordedOn": "2026-11-20",
@@ -121,12 +133,14 @@
       }
     },
     {
+      "seedKey": "demo-013",
       "taskDescription": "Complete a reading assignment",
       "procrastinationReason": "Tiredness",
       "recordedOn": "2026-11-22",
       "strategyAttempt": null
     },
     {
+      "seedKey": "demo-014",
       "taskDescription": "Plan the first steps of a personal project",
       "procrastinationReason": "Not knowing where to start",
       "recordedOn": "2026-11-24",

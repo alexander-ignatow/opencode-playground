@@ -7,26 +7,32 @@ Practical instructions for running, testing and debugging the project.
 ```
 .
 ├── apps/
-│   ├── api/                    Express backend
-│   │   ├── src/server.ts       the whole API (exports `app`)
-│   │   ├── src/server.test.ts  API tests (Vitest + Supertest)
-│   │   ├── tsconfig.json       type checking (source + tests)
-│   │   ├── tsconfig.build.json production build (src → dist)
+│   ├── api/                             Express backend
+│   │   ├── db/001_demo_entries.sql      Demo Data schema (applied manually)
+│   │   ├── scripts/seed.ts              manual Demo Data import
+│   │   ├── src/server.ts                Express app (exports `app` and `createApp`)
+│   │   ├── src/server.test.ts           API tests (Vitest + Supertest)
+│   │   ├── src/routes/                  /api/demo/entries route
+│   │   ├── src/repositories/            pg repository and in-memory fake
+│   │   ├── src/types/                   shared Demo Data types
+│   │   ├── tsconfig.json                type checking (source, tests and scripts)
+│   │   ├── tsconfig.build.json          production build (src → dist)
 │   │   └── eslint.config.js
-│   └── web/                    React frontend
-│       ├── src/App.tsx         starter page
-│       ├── src/api.ts          functions that call the backend
-│       ├── src/App.test.tsx    component tests (Vitest + React Testing Library)
-│       ├── src/test/setup.ts   test setup (jest-dom matchers, cleanup)
-│       ├── vite.config.ts      Vite, /api proxy and Vitest settings
+│   └── web/                             React frontend
+│       ├── src/App.tsx                  starter page
+│       ├── src/api.ts                   functions that call the backend
+│       ├── src/App.test.tsx             component tests (Vitest + React Testing Library)
+│       ├── src/test/setup.ts            test setup (jest-dom matchers, cleanup)
+│       ├── vite.config.ts               Vite, /api proxy and Vitest settings
 │       └── eslint.config.js
-├── e2e/                        Playwright tests
-├── docs/                       requirements, architecture, this guide
-├── .opencode/                  OpenCode agents and commands
-├── AGENTS.md                   instructions for AI agents
-├── opencode.jsonc              OpenCode configuration
+├── data/seed.json                       canonical fictional Demo Data fixture
+├── e2e/                                 Playwright tests
+├── docs/                                requirements, architecture, this guide
+├── .opencode/                           OpenCode agents and commands
+├── AGENTS.md                            instructions for AI agents
+├── opencode.jsonc                       OpenCode configuration
 ├── playwright.config.ts
-└── package.json                workspace root and shared scripts
+└── package.json                         workspace root and shared scripts
 ```
 
 ## Requirements
@@ -82,6 +88,67 @@ npm start
 
 `npm start` runs the compiled API (`apps/api/dist/server.js`), which also serves the built frontend from `apps/web/dist`. Open http://localhost:3001: the whole app runs on one port, the same way it runs on a hosting platform. Set the port with `PORT` (hosting platforms do this for you) or `API_PORT`.
 
+## Demo Data (Neon)
+
+Demo Data is fictional and lives only in Neon. Personal Procrastination Entries, Strategy Attempts and Strategy Feedback stay in the browser; neither the app nor the seed script sends them to the API or the database.
+
+### Configure the database
+
+Copy `.env.example` to `.env` and replace the fake `DATABASE_URL` with your Neon connection string. `.env` is ignored by Git: never commit it or paste its value into docs or test output.
+
+```bash
+cp .env.example .env
+```
+
+`npm run db:seed`, `npm run dev -w apps/api` and `npm start` load the root `.env` automatically when it exists. You can also export `DATABASE_URL` in your shell instead. In PowerShell, use `Copy-Item .env.example .env` and `$env:DATABASE_URL` for shell commands.
+
+### Apply the schema and seed
+
+The schema is checked in but is **not** applied on startup. Apply it manually once before seeding (using `psql` or the Neon SQL editor):
+
+```bash
+psql "$DATABASE_URL" -f apps/api/db/001_demo_entries.sql
+```
+
+Then, from the repository root:
+
+```bash
+npm run db:seed
+```
+
+This reads the root `data/seed.json` and prints `Seeded 14 Demo Data entries and 12 Strategy Attempts.` The command is idempotent: it upserts on the fixture's immutable `seedKey`, so rerunning it does not create duplicates or change existing IDs.
+
+### Verify the seeded database manually
+
+After the first seed, save a snapshot of the generated IDs. Run the seed command again and repeat the same queries: the IDs must be unchanged and the counts must stay at 14 entries and 12 attempts.
+
+```bash
+npm run db:seed
+
+psql "$DATABASE_URL" -Atc "SELECT id, seed_key FROM demo_procrastination_entries ORDER BY seed_key;"
+psql "$DATABASE_URL" -Atc "SELECT id, entry_id FROM demo_strategy_attempts ORDER BY entry_id;"
+
+npm run db:seed
+
+psql "$DATABASE_URL" -Atc "SELECT id, seed_key FROM demo_procrastination_entries ORDER BY seed_key;"
+psql "$DATABASE_URL" -Atc "SELECT id, entry_id FROM demo_strategy_attempts ORDER BY entry_id;"
+
+psql "$DATABASE_URL" -Atc "SELECT count(*) FROM demo_procrastination_entries;"
+psql "$DATABASE_URL" -Atc "SELECT count(*) FROM demo_strategy_attempts;"
+psql "$DATABASE_URL" -Atc "SELECT count(*) FROM demo_procrastination_entries e LEFT JOIN demo_strategy_attempts a ON a.entry_id = e.id WHERE a.id IS NULL;"
+psql "$DATABASE_URL" -Atc "SELECT count(*) FROM demo_strategy_attempts WHERE feedback IS NULL AND feedback_recorded_at IS NULL;"
+```
+
+Expected results: `14` entries, `12` attempts, `2` entries without an attempt, and `1` attempt with neither feedback nor a feedback date. `owner_id` is `public_demo` for every entry; `seed_key` is import metadata only and never appears in API responses.
+
+With the API running, check the read path through the proxy:
+
+```bash
+curl http://localhost:5173/api/demo/entries
+```
+
+The response is `200 { "entries": [...] }` with 14 entries, explicit `strategyAttempt: null` on two of them, ISO 8601 timestamps with milliseconds, and no `seedKey` field. If the database is unavailable, `GET /api/demo/entries` returns the exact `500 { "error": { "code": "DEMO_DATA_UNAVAILABLE", "message": "Could not load Demo Data." } }` response.
+
 ## How the frontend talks to the backend
 
 1. The React code calls `fetch('/api/version')` with a relative URL.
@@ -102,6 +169,7 @@ Run from the repository root.
 | `npm run dev` | Start backend and frontend in development mode |
 | `npm run build` | Type check and build both apps (`apps/*/dist`) |
 | `npm start` | Run the production build: API + built frontend on one port |
+| `npm run db:seed` | Idempotently import root `data/seed.json` into Neon Demo Data (requires `DATABASE_URL` and the applied schema) |
 | `npm run lint` | Run ESLint in both apps |
 | `npm run typecheck` | Run TypeScript checks in both apps and `e2e/` |
 | `npm run test` | Run Vitest unit tests in both apps |
